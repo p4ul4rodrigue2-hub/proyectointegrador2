@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighing - FincApp</title>
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+                <button id="toggle-btn" class="toggle-btn">☰</button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html"><span class="icon">📊</span><span class="text">Dashboard</span></a></li>
+                <li><a href="inventory.html"><span class="icon">🐄</span><span class="text">Inventory</span></a></li>
+                <li><a href="health.html"><span class="icon">💉</span><span class="text">Health Records</span></a></li>
+                <li><a href="weighing.html" class="active"><span class="icon">⚖️</span><span class="text">Weighing</span></a></li>
+                <li><a href="notes.html"><span class="icon">📝</span><span class="text">Notes</span></a></li>
+                <li><a href="settings.html"><span class="icon">⚙️</span><span class="text">Settings</span></a></li>
+                <li><a href="#" id="btn-logout"><span class="icon">🔙</span><span class="text">Sign Out</span></a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h1>Weight Control</h1>
+                <button id="btn-add-weight" class="btn-add">New Weighing +</button>
+            </header>
+
+            <section class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Bovine ID</th>
+                            <th>Previous (kg)</th>
+                            <th>Current (kg)</th>
+                            <th>Difference</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weight-list">
+                        </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-weight" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Record New Weight ⚖️</h2>
+            <form id="form-add-weight">
+                <div class="form-group">
+                    <label>Bovine (Name/ID):</label>
+                    <input type="text" id="w-bovine" required placeholder="Ej. Lola">
+                </div>
+                <div class="form-group">
+                    <label>Previous Weight (kg):</label>
+                    <input type="number" id="w-prev" required>
+                </div>
+                <div class="form-group">
+                    <label>Current Weight (kg):</label>
+                    <input type="number" id="w-current" required>
+                </div>
+                <button type="submit" class="btn-save">Save Record</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('modal-weight');
+            const btnAdd = document.getElementById('btn-add-weight');
+            const closeBtn = document.querySelector('.close-btn');
+            const form = document.getElementById('form-add-weight');
+            const tableBody = document.getElementById('weight-list');
+
+            function renderWeightRow(data) {
+                const diff = (data.current - data.prev).toFixed(1);
+                const diffClass = diff >= 0 ? 'gain' : 'loss';
+                
+                const row = `
+                    <tr>
+                        <td>${new Date().toLocaleDateString()}</td>
+                        <td>${data.bovine}</td>
+                        <td>${data.prev} kg</td>
+                        <td>${data.current} kg</td>
+                        <td><span class="badge ${diffClass}">${diff > 0 ? '+' : ''}${diff} kg</span></td>
+                        <td><button class="btn-delete">Delete</button></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            }
+
+            btnAdd.onclick = () => modal.style.display = 'block';
+            closeBtn.onclick = () => modal.style.display = 'none';
+
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const newData = {
+                    bovine: document.getElementById('w-bovine').value,
+                    prev: parseFloat(document.getElementById('w-prev').value),
+                    current: parseFloat(document.getElementById('w-current').value)
+                };
+                renderWeightRow(newData);
+                form.reset();
+                modal.style.display = 'none';
+            };
+
+            tableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    if(confirm("¿Segura, Paula?")) e.target.closest('tr').remove();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

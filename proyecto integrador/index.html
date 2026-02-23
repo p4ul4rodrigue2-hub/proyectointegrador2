@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FincApp</title>
+     <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+                <button id="toggle-btn" class="toggle-btn">☰</button>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="index.html" class="active">
+                        <span class="icon">📊</span>
+                        <span class="text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="views/inventory.html">
+                        <span class="icon">🐄</span>
+                        <span class="text">Inventory</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="views/health.html">
+                        <span class="icon">💉</span>
+                        <span class="text">Health Records</span>
+                    </a>
+                </li>
+                   <li>
+                    <a href="views/weighing.html">
+                        <span class="icon">⚖️</span>
+                        <span class="text">Weighing</span>
+                    </a>
+                </li>
+                  <li>
+                    <a href="views/notes.html">
+                        <span class="icon">📝</span>
+                        <span class="text">Notes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="views/settings.html">
+                        <span class="icon">⚙️</span>
+                        <span class="text">Settings</span>
+                    </a>
+                </li>
+            </ul>
+       <ul class="nav-links">
+    <li class="logout-item">
+        <a href="#" id="btn-logout">
+             <span class="icon">⬅️</span>
+              <span class="text">logout</span>
+        </a>
+    </li>
+</ul>
+        </nav>
+
+
+        <main class="main-content">
+            <header>
+                <h1>FincApp - Dashboard</h1>
+                <div class="user-profile">
+                    <span>Admin </span>
+                </div>
+            </header>
+
+     <section class="inventory-overview">
+    <div class="inventory-card">
+        <div class="card-icon">🐄</div>
+        <div class="card-info">
+            <h3>Bovines</h3>
+            <p class="total-number" id="total-bovines">0</p>
+            <span class="status">Active in Farm</span>
+        </div>
+    </div>
+
+    <div class="inventory-card">
+        <div class="card-icon">⚖️</div>
+        <div class="card-info">
+            <h3>Avg. Weight</h3>
+            <p class="total-number" id="avg-weight">0.0 kg</p>
+            <span class="status">Global Average</span>
+        </div>
+    </div>
+</section>
+
+<section class="alerts-section">
+    <h2 class="section-title">Health Alerts 🩺</h2>
+    <div id="alerts-list">
+        </div>
+</section>
+        </main>
+
+        <button class="voice-fab" id="start-voice">
+            <span>🎙️</span>
+        </button>
+        <div id="voice-status" class="voice-indicator">Listening...</div>
+    </div>
+
+    <script>
+
+    // 1. Esta función debe ser global para que el botón la encuentre
+    function completeAlert(id) {
+        const savedData = JSON.parse(localStorage.getItem('fincApp_data')) || fincAppData;
+        const recordIndex = savedData.healthRecords.findIndex(r => r.id === id);
+        
+        if (recordIndex !== -1) {
+            savedData.healthRecords[recordIndex].isCompleted = true;
+            localStorage.setItem('fincApp_data', JSON.stringify(savedData));
+            location.reload(); // Recargamos para actualizar todo
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Cargar datos
+        const savedData = localStorage.getItem('fincApp_data');
+        const data = savedData ? JSON.parse(savedData) : fincAppData;
+        const today = new Date();
+
+        // --- A. ACTUALIZAR TARJETAS ---
+        if (data.bovines) {
+            document.getElementById('total-bovines').textContent = data.bovines.length;
+            const totalWeight = data.bovines.reduce((sum, cow) => sum + parseFloat(cow.weight || 0), 0);
+            const average = data.bovines.length > 0 ? (totalWeight / data.bovines.length).toFixed(1) : 0;
+            document.getElementById('avg-weight').textContent = `${average} kg`;
+        }
+
+        // --- B. SEMÁFORO DE ALERTAS ---
+     const alertsList = document.getElementById('alerts-list');
+        
+        if (alertsList) {
+            alertsList.innerHTML = ''; 
+            const pending = data.healthRecords.filter(r => !r.isCompleted);
+
+            pending.forEach(record => {
+                const nextDate = new Date(record.nextDose);
+                const diffTime = nextDate - today;
+                // Fórmula para calcular los días restantes
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                let semaforoClass = '';
+                let statusText = '';
+
+                // --- LÓGICA DE CLASIFICACIÓN (SEMÁFORO) ---
+                if (diffDays <= 2) {
+                    semaforoClass = 'critical'; 
+                    statusText = diffDays < 0 ? 'VENCIDA' : '¡URGENTE!';
+                } else if (diffDays <= 7) {
+                    semaforoClass = 'warning';
+                    statusText = 'Próxima';
+                } else {
+                    semaforoClass = 'normal';
+                    statusText = 'A tiempo';
+                }
+
+                const alertCard = document.createElement('div');
+                alertCard.className = `alert-item ${semaforoClass}`;
+                alertCard.innerHTML = `
+                    <div class="alert-info">
+                        <h4>${record.treatment}</h4>
+                        <p><strong>${record.cowId}</strong> - ${statusText} (${Math.abs(diffDays)} días)</p>
+                    </div>
+                    <button class="btn-complete" onclick="completeAlert(${record.id})">✓</button>
+                `;
+                alertsList.appendChild(alertCard);
+            });
+
+            // Mensaje de éxito si no hay pendientes
+            if (pending.length === 0) {
+                alertsList.innerHTML = '<p class="no-alerts">✨ You are all set! ✨</p>';
+            }
+        } // Fin del if(alertsList)}
+        }
+    );
+
+</script>
+
+    <script src="js/main.js"></script>
+    <script src="js/data.js"></script>
+</body>
+</html>

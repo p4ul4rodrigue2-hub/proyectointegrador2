@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes - FincApp</title>
+    
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: http://127.0.0.1:5500; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+     <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+                <button id="toggle-btn" class="toggle-btn">☰</button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html"><span class="icon">📊</span><span class="text">Dashboard</span></a></li>
+                <li><a href="inventory.html"><span class="icon">🐄</span><span class="text">Inventory</span></a></li>
+                <li><a href="health.html"><span class="icon">💉</span><span class="text">Health Records</span></a></li>
+                <li><a href="notes.html" class="active"><span class="icon">📝</span><span class="text">Notes</span></a></li>
+                <li><a href="#" id="btn-logout"><span class="icon">🔙</span><span class="text">Sign Out</span></a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h1>General Notes & Tasks</h1>
+                <button id="btn-add-note" class="btn-add">Add Note +</button>
+            </header>
+
+            <section class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Priority</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notes-list">
+                        </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-note" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Create New Note 📝</h2>
+            <form id="form-add-note">
+                <div class="form-group">
+                    <label>Title:</label>
+                    <input type="text" id="note-title" required placeholder="Ej. Comprar insumos">
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <textarea id="note-desc" rows="3" required placeholder="Detalles de la tarea..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Priority:</label>
+                    <select id="note-priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-save">Save Note</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('modal-note');
+            const btnAdd = document.getElementById('btn-add-note');
+            const closeBtn = document.querySelector('.close-btn');
+            const form = document.getElementById('form-add-note');
+            const tableBody = document.getElementById('notes-list');
+
+            // --- 1. FUNCIÓN PARA DIBUJAR NOTA ---
+            function renderNoteRow(note) {
+                const row = `
+                    <tr>
+                        <td>${note.date}</td>
+                        <td><strong>${note.title}</strong></td>
+                        <td>${note.description}</td>
+                        <td><span class="badge ${note.priority.toLowerCase()}">${note.priority}</span></td>
+                        <td><button class="btn-delete">Done ✅</button></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            }
+
+            // --- 2. MODAL LOGIC ---
+            btnAdd.onclick = () => modal.style.display = 'block';
+            closeBtn.onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; };
+
+            // --- 3. GUARDAR NOTA ---
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const newNote = {
+                    title: document.getElementById('note-title').value,
+                    description: document.getElementById('note-desc').value,
+                    priority: document.getElementById('note-priority').value,
+                    date: new Date().toLocaleDateString()
+                };
+                renderNoteRow(newNote);
+                form.reset();
+                modal.style.display = 'none';
+            };
+
+            // --- 4. ELIMINAR/COMPLETAR ---
+            tableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    e.target.closest('tr').remove();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

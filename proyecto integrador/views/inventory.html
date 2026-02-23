@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - FincApp</title>
+    
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: http://127.0.0.1:5500; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+                <button id="toggle-btn" class="toggle-btn">☰</button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html"><span class="icon">📊</span><span class="text">Dashboard</span></a></li>
+                <li><a href="inventory.html" class="active"><span class="icon">🐄</span><span class="text">Inventory</span></a></li>
+                <li><a href="#" id="btn-logout"><span class="icon">🔙</span><span class="text">Sign Out</span></a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h1>Livestock Inventory</h1>
+                <button id="btn-add-bovine" class="btn-add">Add Bovine +</button>
+            </header>
+
+            <section class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Race</th>
+                            <th>Gender</th>
+                            <th>DOB</th>
+                            <th>Weight (kg)</th>
+                            <th>FN</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bovine-list">
+                        </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-bovine" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Add New Bovine 🐄</h2>
+            <form id="form-add-bovine">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="cow-name" required placeholder="Ej. Lola">
+                </div>
+                <div class="form-group">
+                    <label>Race:</label>
+                    <input type="text" id="cow-race" required placeholder="Ej. Holstein">
+                </div>
+                <div class="form-group">
+                    <label>Gender:</label>
+                    <select id="cow-gender">
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Weight (kg):</label>
+                    <input type="number" id="cow-weight" required>
+                </div>
+                <button type="submit" class="btn-save">Save Bovine</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Referencias a elementos del DOM
+            const modal = document.getElementById('modal-bovine');
+            const btnAdd = document.getElementById('btn-add-bovine');
+            const closeBtn = document.querySelector('.close-btn');
+            const form = document.getElementById('form-add-bovine');
+            const tableBody = document.getElementById('bovine-list');
+            const btnLogout = document.getElementById('btn-logout');
+
+            // --- 1. FUNCIÓN PARA DIBUJAR UNA FILA ---
+            function renderRow(cow) {
+                const row = `
+                    <tr>
+                        <td>${cow.id}</td>
+                        <td>${cow.name}</td>
+                        <td>${cow.race}</td>
+                        <td>${cow.gender}</td>
+                        <td>${cow.dob || new Date().toLocaleDateString()}</td>
+                        <td>${cow.weight}</td>
+                        <td>${cow.fn || '--'}</td>
+                        <td><span class="badge ${cow.status.toLowerCase().replace(' ', '-')}">${cow.status}</span></td>
+                        <td><button class="btn-delete" data-id="${cow.id}">Delete 🗑️</button></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            }
+
+            // --- 2. CARGA INICIAL DE DATOS ---
+            if (typeof fincAppData !== 'undefined' && fincAppData.bovines) {
+                fincAppData.bovines.forEach(cow => renderRow(cow));
+            }
+
+            // --- 3. LÓGICA DEL MODAL (ABRIR/CERRAR) ---
+            btnAdd.onclick = () => { modal.style.display = 'block'; };
+            closeBtn.onclick = () => { modal.style.display = 'none'; };
+            window.onclick = (e) => { 
+                if (e.target == modal) modal.style.display = 'none'; 
+            };
+
+            // --- 4. GUARDAR NUEVO BOVINO ---
+            form.onsubmit = (e) => {
+                e.preventDefault();
+
+                const newCow = {
+                    id: Math.floor(Math.random() * 1000),
+                    name: document.getElementById('cow-name').value,
+                    race: document.getElementById('cow-race').value,
+                    gender: document.getElementById('cow-gender').value,
+                    weight: document.getElementById('cow-weight').value,
+                    dob: new Date().toLocaleDateString(),
+                    status: 'Active',
+                    fn: '--'
+                };
+
+                renderRow(newCow); // Agrega solo la nueva vaca a la tabla
+                form.reset();
+                modal.style.display = 'none';
+            };
+
+            // --- 5. ELIMINAR BOVINO (Delegación de eventos) ---
+            tableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    if (confirm("¿Segura que quieres eliminar este bovino, Paula?")) {
+                        e.target.closest('tr').remove();
+                    }
+                }
+            });
+            // Cada vez que agregues un registro nuevo
+fincAppData.bovines.push(newCow); // Agregas al array local
+localStorage.setItem('fincApp_data', JSON.stringify(fincAppData)); // Guardas en el navegador
+
+            // --- 6. CERRAR SESIÓN ---
+            btnLogout.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm("¿Deseas cerrar sesión?")) {
+                    localStorage.removeItem('isLoggedIn'); // Opcional, si usas protección de rutas
+                    window.location.href = '../login.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

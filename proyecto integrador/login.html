@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FincApp</title>
+     <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <img src="assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+            </div>
+
+            <div id="login-box">
+                <h2>Welcome back! </h2>
+                <p>Enter your FincApp credentials</p>
+                <form id="form-login">
+                    <input type="email" placeholder="Email" required>
+                    <input type="password" placeholder="Password" required>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <p class="switch-text">New here? <span id="btn-to-register">Create an account</span></p>
+            </div>
+
+            <div id="register-box" style="display: none;">
+                <h2>Join FincApp </h2>
+                <p>Start managing your livestock today</p>
+                <form id="form-register">
+                    <input type="text" placeholder="Full Name" required>
+                    <input type="email" placeholder="Email" required>
+                    <input type="text" placeholder="Farm Name" required>
+                    <input type="tel" id="phone" name="phone" placeholder="+57 300 000 0000" required>
+                    <input type="password" placeholder="Create Password" required>
+                    <button type="submit" class="btn-primary">Register</button>
+                </form>
+                <p class="switch-text">Already have an account? <span id="btn-to-login">Sign in</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+</body>
+</html>

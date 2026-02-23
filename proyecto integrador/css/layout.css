@@ -1,0 +1,240 @@
+/* 2. Layout Principal */
+.dashboard-container {
+    display: flex; 
+    min-height: 100vh;
+}
+
+/* 3. SIDEBAR (Aquí estaba el fallo, faltaba esta parte) */
+.sidebar {
+    width: 250px;
+    background-color: var(--primary-green);
+    color: var(--white);
+    transition: all 0.3s ease; /* Para que el colapso sea suave */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Estado cuando está COLAPSADA */
+.sidebar.collapsed {
+    width: 80px;
+}
+
+/* 4. Header de la Sidebar (Logo y Botón) */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    height: 70px;
+}
+
+.sidebar-logo {
+    max-height: 40px;
+    width: auto;
+    transition: opacity 0.3s;
+}
+
+/* Escondemos el logo al colapsar */
+.sidebar.collapsed .sidebar-logo {
+    display: none;
+    opacity: 0;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* 5. Navegación (Links) */
+.nav-links {
+    list-style: none;
+    padding: 10px;
+}
+
+.nav-links li {
+    margin-bottom: 10px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.nav-links a:hover {
+    background-color: rgba(161, 54, 54, 0.1);
+}
+
+.icon {
+    margin-right: 15px;
+    font-size: 1.2rem;
+}
+
+/* Escondemos el texto de los links al colapsar */
+.sidebar.collapsed .text {
+    display: none;
+}
+
+/* 6. Contenido Principal */
+.main-content {
+    flex: 1;
+    padding: 30px;
+}
+
+.inventory-overview {
+    display: grid;
+    /* Esto hace que las tarjetas sean grandes y se ajusten solas */
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.inventory-card {
+    background: var(--white);
+    padding: 40px; /* Más padding = más tamaño visual */
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    border-left: 8px solid var(--primary-green); /* Detalle elegante */
+    transition: transform 0.3s ease;
+}
+
+.inventory-card:hover {
+    transform: translateY(-10px); /* Efecto de flotar al pasar el mouse */
+}
+
+.card-icon {
+    font-size: 3.5rem;
+    margin-right: 25px;
+}
+
+.inventory-card h3 {
+    color: var(--text-dark);
+    font-size: 1.4rem;
+    margin-bottom: 5px;
+}
+
+.total-number {
+    font-size: 3rem; /* Número bien grande para destacar */
+    font-weight: bold;
+    color: var(--primary-green);
+    line-height: 1;
+}
+
+.status {
+    font-size: 0.9rem;
+    color: #888;
+}
+
+.voice-fab {
+    position: fixed;
+    bottom: 30px; /* Distancia del borde inferior */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 65px;
+    height: 65px;
+    background-color: #76bc21; /* El verde de FincApp */
+    color: white;
+    border: none;
+    border-radius: 50%; /* Lo hace circular */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.voice-fab:hover {
+    transform: scale(3.1); /* Se agranda un poco al pasar el mouse */
+    background-color: #1a4b84; /* Cambia al azul de tu logo */
+}
+
+.voice-fab span {
+    font-size: 32px; /* Tamaño del icono del micrófono */
+}
+
+/* Estilo para el aviso de "Listening" */
+.voice-indicator {
+    position: fixed;
+    bottom: 105px;
+    right: 30px;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: none; /* Se activa con JS */
+
+
+.auth-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5); /* Sombra oscura */
+    backdrop-filter: blur(5px);   /* Efecto borroso pro */
+    display: none;                /* ¡IMPORTANTE! Empieza oculto */
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;                /* Para que esté por encima de todo */
+}
+
+/* Esta es la tarjeta blanca del login */
+.auth-card {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 350px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center;
+}
+
+.auth-card input {
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+
+.sidebar-logo {
+    max-height: 40px; /* Esta es la clave para que no se vea gigante */
+    width: auto;      /* Esto hace que el ancho se ajuste solo */
+    transition: opacity 0.3s; /* Para el efecto suave al colapsar */
+}
+
+.logout-item {
+    margin-top: auto; /* Empuja el botón al fondo de la sidebar si usas flexbox */
+}
+
+.logout-item a:hover {
+    background-color: rgba(211, 47, 47, 0.1); /* Un rojo suave al pasar el mouse */
+    color: #d32f2f;
+}
+
+.logout-item a:hover .icon {
+    color: #d32f2f;
+}
+/* Responsivo para móviles */
+@media (max-width: 768px) {
+    .dashboard-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+    }
+}
+}

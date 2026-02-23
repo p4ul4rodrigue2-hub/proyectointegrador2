@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Records - FincApp</title>
+   
+    
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: http://127.0.0.1:5500; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';">
+     <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+        }
+    </script>
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.jpeg" alt="Logo FincApp" class="sidebar-logo">
+                <button id="toggle-btn" class="toggle-btn">☰</button>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html"><span class="icon">📊</span><span class="text">Dashboard</span></a></li>
+                <li><a href="inventory.html"><span class="icon">🐄</span><span class="text">Inventory</span></a></li>
+                <li><a href="health.html" class="active"><span class="icon">💉</span><span class="text">Health Records</span></a></li>
+                <li><a href="#" id="btn-logout"><span class="icon">🔙</span><span class="text">Sign Out</span></a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h1>Health Records</h1>
+                <button id="btn-add-record" class="btn-add">Add Record +</button>
+            </header>
+
+            <section class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bovine ID</th>
+                            <th>Date</th>
+                            <th>Treatment / Vaccine</th>
+                            <th>Veterinarian</th>
+                            <th>Next Dose</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="health-list">
+                        </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-health" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>New Health Entry 🩺</h2>
+            <form id="form-add-health">
+                <div class="form-group">
+                    <label>Bovine (Name or ID):</label>
+                    <input type="text" id="health-cow" required placeholder="Ej. Lola - 452">
+                </div>
+                <div class="form-group">
+                    <label>Treatment:</label>
+                    <input type="text" id="health-treatment" required placeholder="Ej. Aftosa Vaccine">
+                </div>
+                <div class="form-group">
+                    <label>Veterinarian:</label>
+                    <input type="text" id="health-vet" required>
+                </div>
+                <div class="form-group">
+                    <label>Next Dose (Optional):</label>
+                    <input type="date" id="health-next">
+                </div>
+                <button type="submit" class="btn-save">Save Record</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('modal-health');
+            const btnAdd = document.getElementById('btn-add-record');
+            const closeBtn = document.querySelector('.close-btn');
+            const form = document.getElementById('form-add-health');
+            const tableBody = document.getElementById('health-list');
+
+            // --- 1. FUNCIÓN PARA DIBUJAR FILA ---
+            function renderHealthRow(record) {
+                const row = `
+                    <tr>
+                        <td>${record.cowId}</td>
+                        <td>${record.date}</td>
+                        <td>${record.treatment}</td>
+                        <td>${record.vet}</td>
+                        <td>${record.nextDose || 'N/A'}</td>
+                        <td><span class="badge completed">Completed</span></td>
+                        <td><button class="btn-delete">Delete 🗑️</button></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            }
+
+            // --- 2. DATOS DE EJEMPLO (Opcional) ---
+            const mockRecords = [
+                { cowId: 'Lola (452)', date: '2026-02-10', treatment: 'Deworming', vet: 'Dr. Salomon', nextDose: '2026-08-10' }
+            ];
+            mockRecords.forEach(record => renderHealthRow(record));
+
+            // --- 3. MODAL LOGIC ---
+            btnAdd.onclick = () => modal.style.display = 'block';
+            closeBtn.onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => { if (e.target == modal) modal.style.display = 'none'; };
+
+            // --- 4. GUARDAR REGISTRO ---
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const newRecord = {
+                    cowId: document.getElementById('health-cow').value,
+                    treatment: document.getElementById('health-treatment').value,
+                    vet: document.getElementById('health-vet').value,
+                    nextDose: document.getElementById('health-next').value,
+                    date: new Date().toLocaleDateString()
+                };
+                renderHealthRow(newRecord);
+                form.reset();
+                modal.style.display = 'none';
+            };
+
+            // --- 5. ELIMINAR ---
+            tableBody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-delete')) {
+                    if (confirm("¿Eliminar este registro médico?")) {
+                        e.target.closest('tr').remove();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
